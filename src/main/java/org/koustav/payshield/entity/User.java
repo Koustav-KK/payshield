@@ -1,24 +1,35 @@
 package org.koustav.payshield.entity;
 
+import jakarta.persistence.*;
+
 import java.time.Instant;
 
-public class User
-{
+@Entity
+@Table(name = "Users")
+public class User {
 
-    private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false, unique = true)
     private String email;
+    
+    @Column(nullable = false)
     private Instant createdAt;
 
-    public User()
-    {
+    public User() {
 
     }
-    public long getId() {
+
+    public Long getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
