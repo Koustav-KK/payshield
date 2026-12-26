@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
+
 
 @Service
 public class WalletService {
@@ -26,5 +28,16 @@ public class WalletService {
         wallet.setCreatedAt(Instant.now());
 
         return walletRepository.save(wallet);
+    }
+
+    public Wallet getWalletById(Long id) {
+        Optional<Wallet> getWalletById = walletRepository.findById(id);
+
+        if (getWalletById.isPresent()) {
+            return getWalletById.get();
+        }
+        return null;
+
+
     }
 }
