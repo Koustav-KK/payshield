@@ -19,6 +19,7 @@ public class UserService {
     }
 
     public User createUser(User user) {
+        user.setDeleted(false);
         user.setId(null);
         user.setEmail(user.getEmail().toLowerCase());
         user.setCreatedAt(Instant.now());
@@ -27,13 +28,13 @@ public class UserService {
     }
 
     public List<User> getAll() {
-        List<User> userList = userRepository.findAll();
+        List<User> userList = userRepository.findAllByAndIsDeletedFalse();
 
         return userList;
     }
 
     public User getUserById(Long id) {
-        Optional<User> userList = userRepository.findById(id);
+        Optional<User> userList = userRepository.findByIdAndIsDeletedFalse(id);
 
         if (userList.isPresent()) {
             return userList.get();
@@ -42,7 +43,7 @@ public class UserService {
     }
 
     public User updateUser(Long id, User userReq) {
-        Optional<User> existingUser = userRepository.findById(id);
+        Optional<User> existingUser = userRepository.findByIdAndIsDeletedFalse(id);
 
         if (existingUser.isEmpty()) {
             return null;
@@ -54,4 +55,21 @@ public class UserService {
 
         return userRepository.save(usertoSave);
     }
+
+    public Boolean deleteUser(Long id) {
+        Optional<User> existingUser = userRepository.findByIdAndIsDeletedFalse(id);
+
+        if (existingUser.isEmpty()) {
+            return false;
+        }
+
+        User userToDelete = existingUser.get();
+
+        userToDelete.setDeleted(true);
+
+        userRepository.save(userToDelete);
+
+        return true;
+    }
+
 }

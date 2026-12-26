@@ -58,4 +58,15 @@ public class UserController {
         return ResponseEntity.ok(userResp);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
+        Boolean isDeleted = userService.deleteUser(id);
+
+        if (!isDeleted) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        return ResponseEntity.ok("Record Deleted");
+    }
+
 }

@@ -1,6 +1,7 @@
 package org.koustav.payshield.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
@@ -17,12 +18,22 @@ public class User {
 
     @Column(nullable = false, unique = true)
     private String email;
-    
+
     @Column(nullable = false)
     private Instant createdAt;
+    @ColumnDefault("false")
+    private boolean isDeleted;
 
     public User() {
 
+    }
+
+    public Boolean getDeleted() {
+        return isDeleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        isDeleted = deleted;
     }
 
     public Long getId() {
