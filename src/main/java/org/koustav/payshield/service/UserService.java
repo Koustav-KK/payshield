@@ -3,6 +3,7 @@ package org.koustav.payshield.service;
 import org.koustav.payshield.entity.User;
 import org.koustav.payshield.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
@@ -13,18 +14,24 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final WalletService walletService;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, WalletService walletService) {
         this.userRepository = userRepository;
+        this.walletService = walletService;
     }
 
+
+    @Transactional
     public User createUser(User user) {
         user.setDeleted(false);
         user.setId(null);
         user.setEmail(user.getEmail().toLowerCase());
         user.setCreatedAt(Instant.now());
 
-        return userRepository.save(user);
+        User savedUser = userRepository.save(user);
+        walletService.createWallet(savedUser.getId());
+        return savedUser;
     }
 
     public List<User> getAll() {
