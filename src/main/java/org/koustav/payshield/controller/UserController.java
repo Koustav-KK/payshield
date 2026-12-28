@@ -1,5 +1,7 @@
 package org.koustav.payshield.controller;
 
+import org.koustav.payshield.dto.CreateUserRequest;
+import org.koustav.payshield.dto.UserResponse;
 import org.koustav.payshield.entity.User;
 import org.koustav.payshield.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -21,8 +23,8 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public User createUser(@RequestBody User user) {
-        return userService.createUser(user);
+    public UserResponse createUser(@RequestBody CreateUserRequest createUserRequest) {
+        return userService.createUser(createUserRequest);
     }
 
     @GetMapping

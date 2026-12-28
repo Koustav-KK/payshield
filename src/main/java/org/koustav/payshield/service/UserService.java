@@ -1,5 +1,7 @@
 package org.koustav.payshield.service;
 
+import org.koustav.payshield.dto.CreateUserRequest;
+import org.koustav.payshield.dto.UserResponse;
 import org.koustav.payshield.entity.User;
 import org.koustav.payshield.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -23,15 +25,12 @@ public class UserService {
 
 
     @Transactional
-    public User createUser(User user) {
-        user.setDeleted(false);
-        user.setId(null);
-        user.setEmail(user.getEmail().toLowerCase());
-        user.setCreatedAt(Instant.now());
+    public UserResponse createUser(CreateUserRequest createUserRequest) {
 
+        User user = mapToEntity(createUserRequest);
         User savedUser = userRepository.save(user);
         walletService.createWallet(savedUser.getId());
-        return savedUser;
+        return mapToResponse(savedUser);
     }
 
     public List<User> getAll() {
@@ -77,6 +76,28 @@ public class UserService {
         userRepository.save(userToDelete);
 
         return true;
+    }
+
+    private User mapToEntity(CreateUserRequest createUserRequest) {
+        User user = new User();
+
+        user.setName(createUserRequest.getName());
+        user.setEmail(createUserRequest.getEmail().toLowerCase());
+        user.setDeleted(false);
+        user.setCreatedAt(Instant.now());
+
+        return user;
+    }
+
+    private UserResponse mapToResponse(User user) {
+        UserResponse userResp = new UserResponse();
+
+        userResp.setId(user.getId());
+        userResp.setName(user.getName());
+        userResp.setEmail(user.getEmail());
+        userResp.setCreatedAt(user.getCreatedAt());
+
+        return userResp;
     }
 
 }
