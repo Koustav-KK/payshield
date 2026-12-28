@@ -33,17 +33,19 @@ public class UserService {
         return mapToResponse(savedUser);
     }
 
-    public List<User> getAll() {
+    public List<UserResponse> getAll() {
         List<User> userList = userRepository.findAllByAndIsDeletedFalse();
 
-        return userList;
+        return userList.stream().
+                map(this::mapToResponse)
+                .toList();
     }
 
-    public User getUserById(Long id) {
+    public UserResponse getUserById(Long id) {
         Optional<User> userList = userRepository.findByIdAndIsDeletedFalse(id);
 
         if (userList.isPresent()) {
-            return userList.get();
+            return mapToResponse(userList.get());
         }
         return null;
     }

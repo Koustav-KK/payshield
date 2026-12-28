@@ -28,8 +28,8 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<User>> getAllusers() {
-        List<User> userList = userService.getAll();
+    public ResponseEntity<List<UserResponse>> getAllusers() {
+        List<UserResponse> userList = userService.getAll();
 
         if (userList == null) {
             return ResponseEntity.status
@@ -39,8 +39,8 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
-        User userList = userService.getUserById(id);
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
+        UserResponse userList = userService.getUserById(id);
 
         if (userList == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
