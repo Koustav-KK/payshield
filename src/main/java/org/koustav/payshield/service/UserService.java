@@ -1,6 +1,7 @@
 package org.koustav.payshield.service;
 
 import org.koustav.payshield.dto.CreateUserRequest;
+import org.koustav.payshield.dto.UpdateUserRequest;
 import org.koustav.payshield.dto.UserResponse;
 import org.koustav.payshield.entity.User;
 import org.koustav.payshield.repository.UserRepository;
@@ -34,7 +35,7 @@ public class UserService {
     }
 
     public List<UserResponse> getAll() {
-        List<User> userList = userRepository.findAllByAndIsDeletedFalse();
+        List<User> userList = userRepository.findAllByIsDeletedFalse();
 
         return userList.stream().
                 map(this::mapToResponse)
@@ -50,7 +51,7 @@ public class UserService {
         return null;
     }
 
-    public User updateUser(Long id, User userReq) {
+    public UserResponse updateUser(Long id, UpdateUserRequest userReq) {
         Optional<User> existingUser = userRepository.findByIdAndIsDeletedFalse(id);
 
         if (existingUser.isEmpty()) {
@@ -59,9 +60,8 @@ public class UserService {
 
         User usertoSave = existingUser.get();
         usertoSave.setName(userReq.getName());
-        usertoSave.setEmail(userReq.getEmail().toLowerCase());
 
-        return userRepository.save(usertoSave);
+        return mapToResponse(userRepository.save(usertoSave));
     }
 
     public Boolean deleteUser(Long id) {

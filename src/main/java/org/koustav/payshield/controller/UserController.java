@@ -1,8 +1,9 @@
 package org.koustav.payshield.controller;
 
+import jakarta.validation.Valid;
 import org.koustav.payshield.dto.CreateUserRequest;
+import org.koustav.payshield.dto.UpdateUserRequest;
 import org.koustav.payshield.dto.UserResponse;
-import org.koustav.payshield.entity.User;
 import org.koustav.payshield.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse createUser(@RequestBody CreateUserRequest createUserRequest) {
+    public UserResponse createUser(@Valid @RequestBody CreateUserRequest createUserRequest) {
         return userService.createUser(createUserRequest);
     }
 
@@ -50,9 +51,9 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id,
-                                           @RequestBody User userReq) {
-        User userResp = userService.updateUser(id, userReq);
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @Valid
+    @RequestBody UpdateUserRequest userReq) {
+        UserResponse userResp = userService.updateUser(id, userReq);
 
         if (userResp == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
