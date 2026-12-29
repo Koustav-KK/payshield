@@ -32,20 +32,12 @@ public class UserController {
     public ResponseEntity<List<UserResponse>> getAllusers() {
         List<UserResponse> userList = userService.getAll();
 
-        if (userList == null) {
-            return ResponseEntity.status
-                    (HttpStatus.NOT_FOUND).build();
-        }
         return ResponseEntity.ok(userList);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
         UserResponse userList = userService.getUserById(id);
-
-        if (userList == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
 
         return ResponseEntity.ok(userList);
     }
@@ -55,21 +47,14 @@ public class UserController {
     @RequestBody UpdateUserRequest userReq) {
         UserResponse userResp = userService.updateUser(id, userReq);
 
-        if (userResp == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
         return ResponseEntity.ok(userResp);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-        Boolean isDeleted = userService.deleteUser(id);
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
 
-        if (!isDeleted) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-
-        return ResponseEntity.ok("Record Deleted");
+        return ResponseEntity.noContent().build();
     }
 
 }

@@ -2,12 +2,12 @@ package org.koustav.payshield.service;
 
 import org.koustav.payshield.entity.Wallet;
 import org.koustav.payshield.entity.WalletStatus;
+import org.koustav.payshield.exception.ResourceNotFoundException;
 import org.koustav.payshield.repository.WalletRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Optional;
 
 
 @Service
@@ -31,13 +31,9 @@ public class WalletService {
     }
 
     public Wallet getWalletById(Long id) {
-        Optional<Wallet> getWalletById = walletRepository.findById(id);
+        Wallet getWalletById = walletRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Wallet not found with id " + id));
 
-        if (getWalletById.isPresent()) {
-            return getWalletById.get();
-        }
-        return null;
-
-
+        return getWalletById;
     }
 }

@@ -4,13 +4,13 @@ import org.koustav.payshield.dto.CreateUserRequest;
 import org.koustav.payshield.dto.UpdateUserRequest;
 import org.koustav.payshield.dto.UserResponse;
 import org.koustav.payshield.entity.User;
+import org.koustav.payshield.exception.ResourceNotFoundException;
 import org.koustav.payshield.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 
 
 @Service
@@ -43,41 +43,29 @@ public class UserService {
     }
 
     public UserResponse getUserById(Long id) {
-        Optional<User> userList = userRepository.findByIdAndIsDeletedFalse(id);
+        User user = userRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id " + id));
 
-        if (userList.isPresent()) {
-            return mapToResponse(userList.get());
-        }
-        return null;
+        return mapToResponse(user);
     }
 
     public UserResponse updateUser(Long id, UpdateUserRequest userReq) {
-        Optional<User> existingUser = userRepository.findByIdAndIsDeletedFalse(id);
+        User existingUser = userRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id " + id));
 
-        if (existingUser.isEmpty()) {
-            return null;
-        }
+        existingUser.setName(userReq.getName());
 
-        User usertoSave = existingUser.get();
-        usertoSave.setName(userReq.getName());
-
-        return mapToResponse(userRepository.save(usertoSave));
+        return mapToResponse(userRepository.save(existingUser));
     }
 
-    public Boolean deleteUser(Long id) {
-        Optional<User> existingUser = userRepository.findByIdAndIsDeletedFalse(id);
+    public void deleteUser(Long id) {
+        User existingUser = userRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id " + id));
 
-        if (existingUser.isEmpty()) {
-            return false;
-        }
 
-        User userToDelete = existingUser.get();
+        existingUser.setDeleted(true);
 
-        userToDelete.setDeleted(true);
-
-        userRepository.save(userToDelete);
-
-        return true;
+        userRepository.save(existingUser);
     }
 
     private User mapToEntity(CreateUserRequest createUserRequest) {
