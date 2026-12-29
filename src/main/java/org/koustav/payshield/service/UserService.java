@@ -4,6 +4,7 @@ import org.koustav.payshield.dto.CreateUserRequest;
 import org.koustav.payshield.dto.UpdateUserRequest;
 import org.koustav.payshield.dto.UserResponse;
 import org.koustav.payshield.entity.User;
+import org.koustav.payshield.exception.DuplicateResourceException;
 import org.koustav.payshield.exception.ResourceNotFoundException;
 import org.koustav.payshield.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,9 @@ public class UserService {
     public UserResponse createUser(CreateUserRequest createUserRequest) {
 
         User user = mapToEntity(createUserRequest);
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new DuplicateResourceException("Email already registered");
+        }
         User savedUser = userRepository.save(user);
         walletService.createWallet(savedUser.getId());
         return mapToResponse(savedUser);
